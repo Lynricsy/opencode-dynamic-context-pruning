@@ -29,6 +29,7 @@ export interface ToolSettings {
     protectedTools: string[]
     contextLimit: number | `${number}%`
     modelLimits?: Record<string, number | `${number}%`>
+    textPartModels: string[]
 }
 
 export interface Tools {
@@ -118,6 +119,7 @@ export const VALID_CONFIG_KEYS = new Set([
     "tools.settings.protectedTools",
     "tools.settings.contextLimit",
     "tools.settings.modelLimits",
+    "tools.settings.textPartModels",
     "tools.distill",
     "tools.distill.permission",
     "tools.distill.showDistillation",
@@ -377,6 +379,16 @@ export function validateConfigTypes(config: Record<string, any>): ValidationErro
                     }
                 }
             }
+            if (
+                tools.settings.textPartModels !== undefined &&
+                !Array.isArray(tools.settings.textPartModels)
+            ) {
+                errors.push({
+                    key: "tools.settings.textPartModels",
+                    expected: "string[]",
+                    actual: typeof tools.settings.textPartModels,
+                })
+            }
             if (tools.distill) {
                 if (tools.distill.permission !== undefined) {
                     const validValues = ["ask", "allow", "deny"]
@@ -583,6 +595,7 @@ const defaultConfig: PluginConfig = {
             nudgeFrequency: 10,
             protectedTools: [...DEFAULT_PROTECTED_TOOLS],
             contextLimit: 100000,
+            textPartModels: ["antigravity-claude"],
         },
         distill: {
             permission: "allow",
@@ -763,6 +776,7 @@ function mergeTools(
             ],
             contextLimit: override.settings?.contextLimit ?? base.settings.contextLimit,
             modelLimits: override.settings?.modelLimits ?? base.settings.modelLimits,
+            textPartModels: override.settings?.textPartModels ?? base.settings.textPartModels,
         },
         distill: {
             permission: override.distill?.permission ?? base.distill.permission,
@@ -820,6 +834,7 @@ function deepCloneConfig(config: PluginConfig): PluginConfig {
                 ...config.tools.settings,
                 protectedTools: [...config.tools.settings.protectedTools],
                 modelLimits: { ...config.tools.settings.modelLimits },
+                textPartModels: [...config.tools.settings.textPartModels],
             },
             distill: { ...config.tools.distill },
             compress: { ...config.tools.compress },
